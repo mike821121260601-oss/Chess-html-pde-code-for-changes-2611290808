@@ -1,0 +1,300 @@
+```html
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ХІД — шахова майстерня</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4f1e8;--ink:#242b24;--muted:#687064;--green:#355442;--lime:#d9e89b;--line:#d7d9ca;--light:#e8e6d5;--dark:#78917a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,sans-serif}
+button,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #bc761d;outline-offset:4px}
+header{max-width:1440px;margin:auto;padding:28px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+.logo{font-family:Unbounded,sans-serif;font-size:27px;font-weight:700;letter-spacing:-2px}.logo span{color:var(--green)}
+.tag{font-size:11px;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:10px}.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+main{max-width:1440px;margin:auto;padding:48px 5% 60px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:35px}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:14px}
+h1{font-family:Unbounded,sans-serif;font-size:clamp(30px,4.4vw,58px);line-height:1.18;letter-spacing:-2.8px;margin:0;font-weight:500}
+h1 em{font-style:normal;color:var(--green)}
+.intro p{font-size:13px;line-height:1.8;max-width:290px;color:var(--muted);margin:0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:clamp(25px,5vw,75px);align-items:start}
+.play-area{min-width:0}
+.player{display:flex;align-items:center;justify-content:space-between;padding:0 0 14px;gap:10px}
+.player.bottom{padding:17px 0 0}
+.identity{display:flex;align-items:center;gap:12px}.avatar{width:36px;height:36px;display:grid;place-items:center;background:var(--ink);color:var(--paper);font-size:20px;border-radius:50%}.avatar.you{background:var(--lime);color:var(--ink)}
+.player strong{display:block;font-size:13px}.player small{font-size:10px;color:var(--muted)}
+.badge{font-size:10px;font-weight:700;letter-spacing:1px;border:1px solid var(--line);padding:7px 10px;border-radius:30px}
+.board-shell{position:relative;padding:0 0 22px 22px}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;box-shadow:0 12px 35px #242b2414;overflow:hidden;border:6px solid var(--green)}
+.square{border:0;border-radius:0;padding:0;position:relative;display:grid;place-items:center;aspect-ratio:1;background:var(--light);color:var(--ink);min-width:0;touch-action:manipulation}
+.square.dark{background:var(--dark)}
+.square.last{background:#c3cf89}.square.dark.last{background:#9fae5f}
+.square.selected{background:#e7c86a}
+.square.check{background:#d89174}
+.piece{font-family:"Noto Sans Symbols 2",sans-serif;font-size:clamp(24px,4.3vw,61px);line-height:1;transform:translateY(-5%);user-select:none;position:relative;z-index:1}
+.piece.white{color:#fffdf4;-webkit-text-stroke:1px #344337;filter:drop-shadow(0 2px 1px #24342950)}
+.piece.black{color:#24392d;filter:drop-shadow(0 1px 0 #ffffff50)}
+.square:hover{box-shadow:inset 0 0 0 3px #f4f1e850}.square:active .piece{transform:translateY(-5%) scale(.92)}
+.square.target:after{content:"";position:absolute;width:22%;height:22%;border-radius:50%;background:#253c3860}
+.square.capture:after{width:83%;height:83%;background:transparent;border:4px solid #253c3870}
+.ranks{position:absolute;left:0;top:6px;bottom:28px;display:flex;flex-direction:column;justify-content:space-around;font-size:10px;color:var(--muted)}
+.files{position:absolute;bottom:0;left:28px;right:6px;display:flex;justify-content:space-around;font-size:10px;color:var(--muted)}
+aside{padding-top:4px}
+.section-title{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--ink);padding-top:18px;margin-bottom:20px}
+.section-title h2{font-family:Unbounded,sans-serif;font-size:13px;font-weight:500;margin:0}
+.number{font-size:10px;color:var(--muted)}
+.status{font-family:Unbounded,sans-serif;font-size:21px;line-height:1.5;margin:0 0 8px;font-weight:400}
+.description{font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+.live{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;color:var(--green);margin:18px 0 25px;text-transform:uppercase;letter-spacing:1px}
+.live.thinking .dot{animation:pulse .8s infinite alternate}
+.settings{border-top:1px solid var(--line);padding-top:20px;display:grid;gap:17px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px}
+label{font-size:12px}
+select{background:transparent;border:1px solid var(--line);padding:9px 10px;color:var(--ink);max-width:180px;border-radius:0;font-size:11px}
+.actions{display:flex;gap:8px;margin:24px 0 30px}
+.primary,.secondary{border:1px solid var(--green);padding:13px 15px;font-size:11px;font-weight:700;transition:background .2s,transform .2s}
+.primary{background:var(--green);color:var(--paper);flex:1}.secondary{background:transparent;color:var(--green)}
+.primary:hover{background:#223c2d;transform:translateY(-2px)}.secondary:hover{background:var(--lime);transform:translateY(-2px)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.moves{height:170px;overflow:auto;font-size:12px}
+.move-row{display:grid;grid-template-columns:32px 1fr 1fr;padding:8px 12px;gap:8px}.move-row:nth-child(odd){background:#e8e9dd}.move-row span:first-child{color:var(--muted)}
+.empty{font-size:12px;color:var(--muted);line-height:1.8;padding:14px 0}
+.note{border-left:3px solid var(--green);padding:3px 0 3px 15px;margin-top:25px;font-size:11px;line-height:1.8;color:var(--muted)}
+footer{max-width:1440px;margin:auto;padding:22px 5%;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;font-size:10px;color:var(--muted)}
+.intro,.workspace{animation:reveal .65s both}.workspace{animation-delay:.12s}
+@keyframes reveal{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{to{opacity:.3}}
+@media(min-width:1200px){.play-area{max-width:680px}}
+@media(max-width:760px){header{padding:22px 6%}.tag{font-size:8px;letter-spacing:1px}main{padding:32px 5%}.intro{display:block;margin-bottom:28px}.intro p{margin-top:16px;max-width:380px}h1{letter-spacing:-1.5px}.workspace{grid-template-columns:1fr;gap:35px}.piece{font-size:clamp(27px,8vw,57px)}aside{padding:0 4px}.moves{height:145px}footer{flex-direction:column}.board{border-width:4px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ХІД<span>↗</span></div>
+<div class="tag"><span class="dot"></span> Відкрита шахова майстерня</div>
+</header>
+<main>
+<section class="intro">
+<div><div class="eyebrow">Думай глибше. Грай сміливіше.</div><h1>Твій наступний<br><em>сильний хід.</em></h1></div>
+<p>Ти, дошка й алгоритм. Шахи без реєстрації — з відкритим кодом, який можна читати та змінювати.</p>
+</section>
+<div class="workspace">
+<section class="play-area" aria-label="Шахова партія">
+<div class="player"><div class="identity"><div class="avatar">♟</div><div><strong>Двигун ХІД</strong><small id="engineInfo">Пошук на 3 півходи</small></div></div><span class="badge" id="engineColor">ЧОРНІ</span></div>
+<div class="board-shell">
+<div class="ranks" id="ranks" aria-hidden="true"></div>
+<div class="board" id="board" role="group" aria-label="Шахова дошка"></div>
+<div class="files" id="files" aria-hidden="true"></div>
+</div>
+<div class="player bottom"><div class="identity"><div class="avatar you">♙</div><div><strong>Ти за дошкою</strong><small>Обери фігуру, потім поле</small></div></div><span class="badge" id="humanColor">БІЛІ</span></div>
+</section>
+<aside>
+<div class="section-title"><h2>Перебіг партії</h2><span class="number">01 / LIVE</span></div>
+<p class="status" id="status" aria-live="polite">Твій хід.</p>
+<p class="description" id="hint">Білі починають. Яку історію розкажеш ти?</p>
+<div class="live" id="live"><span class="dot"></span><span id="activity">Двигун готовий</span></div>
+<div class="settings">
+<div class="field"><label for="level">Глибина пошуку</label><select id="level"><option value="2">2 · Швидка гра</option><option value="3" selected>3 · Обдумана гра</option><option value="4">4 · Сильніша гра</option></select></div>
+<div class="field"><label for="side">Твій колір</label><select id="side"><option value="w">Білі · перший хід</option><option value="b">Чорні · відповідь</option></select></div>
+<div class="field"><label for="promotion">Перетворення пішака</label><select id="promotion"><option value="q">Ферзь</option><option value="r">Тура</option><option value="b">Слон</option><option value="n">Кінь</option></select></div>
+</div>
+<div class="actions"><button class="primary" id="new">Нова партія ↗</button><button class="secondary" id="undo" aria-label="Скасувати останній хід">↶ Назад</button></div>
+<div class="section-title"><h2>Історія ходів</h2><span class="number">02 / LOG</span></div>
+<div class="moves" id="moves" aria-live="polite"><div class="empty">Чиста дошка. Усе ще попереду.</div></div>
+<div class="note">Працює локально у браузері. Рокіровка, взяття на проході та перетворення підтримуються. Це навчальний JavaScript-двигун, не рівень Stockfish. Збережи HTML-файл і змінюй код у будь-якому редакторі.</div>
+</aside>
+</div>
+</main>
+<footer><span>ХІД / Шахи як спосіб мислення</span><span>Без сервера. Без зайвого. Тільки гра.</span></footer>
+<script>
+/* Відкритий двигун: дошка 0–63, легальні ходи, alpha-beta та пошук взяттів. */
+const $=id=>document.getElementById(id);
+const symbols={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+const names={k:'король',q:'ферзь',r:'тура',b:'слон',n:'кінь',p:'пішак'};
+const values={p:100,n:320,b:335,r:500,q:900,k:20000};
+const opposite=c=>c==='w'?'b':'w', color=p=>p?(p===p.toUpperCase()?'w':'b'):null;
+const coord=i=>'abcdefgh'[i%8]+(8-Math.floor(i/8));
+let state,human='w',selected=null,targets=[],history=[],records=[],busy=false,token=0,last=null,nodes=0;
+function initial(){return {b:[...'rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR'].map(p=>p==='.'?null:p),turn:'w',rights:'KQkq',ep:-1,half:0};}
+function attacked(s,i,by){
+ const r=i>>3,c=i%8,b=s.b;
+ const pawnRow=r+(by==='w'?1:-1);
+ for(const dc of [-1,1])if(pawnRow>=0&&pawnRow<8&&c+dc>=0&&c+dc<8&&b[pawnRow*8+c+dc]===(by==='w'?'P':'p'))return true;
+ for(const [dr,dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]){
+ const rr=r+dr,cc=c+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8&&b[rr*8+cc]===(by==='w'?'N':'n'))return true;
+ }
+ for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+ let rr=r+dr,cc=c+dc,d=1;
+ while(rr>=0&&rr<8&&cc>=0&&cc<8){
+ const p=b[rr*8+cc];
+ if(p){if(color(p)===by){const t=p.toLowerCase();if(t==='q'||(dr*dc===0?t==='r':t==='b')||(d===1&&t==='k'))return true;}break;}
+ rr+=dr;cc+=dc;d++;
+ }
+ }
+ return false;
+}
+function check(s,c){return attacked(s,s.b.indexOf(c==='w'?'K':'k'),opposite(c));}
+function pseudo(s){
+ const moves=[],b=s.b,c=s.turn;
+ function add(f,t,extra={}){
+ if(b[t]&&color(b[t])===c)return;
+ if(b[t]?.toLowerCase()==='k')return;
+ if(b[f].toLowerCase()==='p'&&(t<8||t>=56))for(const promote of ['q','n','r','b'])moves.push({f,t,...extra,promote});
+ else moves.push({f,t,...extra});
+ }
+ for(let f=0;f<64;f++){
+ const p=b[f];if(!p||color(p)!==c)continue;
+ const type=p.toLowerCase(),r=f>>3,col=f%8;
+ if(type==='p'){
+ const d=c==='w'?-8:8,t=f+d;
+ if(t>=0&&t<64&&!b[t]){add(f,t);if(r===(c==='w'?6:1)&&!b[f+2*d])add(f,f+2*d);}
+ for(const dc of [-1,1])if(col+dc>=0&&col+dc<8){const to=f+d+dc;if(to>=0&&to<64){if(b[to]&&color(b[to])!==c)add(f,to);else if(to===s.ep)add(f,to,{ep:true});}}
+ }else if(type==='n'||type==='k'){
+ const steps=type==='n'?[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ for(const [dr,dc] of steps){const rr=r+dr,cc=col+dc;if(rr>=0&&rr<8&&cc>=0&&cc<8)add(f,rr*8+cc);}
+ if(type==='k'){
+ const home=c==='w'?60:4,enemy=opposite(c);
+ if(f===home&&!attacked(s,f,enemy)){
+ for(const kingSide of [true,false]){
+ const right=c==='w'?(kingSide?'K':'Q'):(kingSide?'k':'q');
+ const rook=home+(kingSide?3:-4),dir=kingSide?1:-1;
+ if(s.rights.includes(right)&&b[rook]===(c==='w'?'R':'r')&&!b[home+dir]&&!b[home+2*dir]&&(kingSide||!b[home-3])&&!attacked(s,home+dir,enemy)&&!attacked(s,home+2*dir,enemy))add(f,home+2*dir,{castle:true});
+ }
+ }
+ }
+ }else{
+ const dirs=type==='b'?[[1,1],[1,-1],[-1,1],[-1,-1]]:type==='r'?[[1,0],[-1,0],[0,1],[0,-1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ for(const [dr,dc] of dirs){let rr=r+dr,cc=col+dc;while(rr>=0&&rr<8&&cc>=0&&cc<8){const to=rr*8+cc;add(f,to);if(b[to])break;rr+=dr;cc+=dc;}}
+ }
+ }
+ return moves;
+}
+function apply(s,m){
+ const b=s.b.slice(),p=b[m.f],capture=b[m.t];let rights=s.rights;
+ b[m.t]=m.promote?(s.turn==='w'?m.promote.toUpperCase():m.promote):p;b[m.f]=null;
+ if(m.ep)b[m.t+(s.turn==='w'?8:-8)]=null;
+ if(m.castle){const rf=m.t>m.f?m.f+3:m.f-4,rt=m.t>m.f?m.f+1:m.f-1;b[rt]=b[rf];b[rf]=null;}
+ if(p==='K')rights=rights.replace(/[KQ]/g,'');if(p==='k')rights=rights.replace(/[kq]/g,'');
+ for(const [sq,right] of [[0,'q'],[7,'k'],[56,'Q'],[63,'K']])if(m.f===sq||m.t===sq)rights=rights.replace(right,'');
+ return {b,turn:opposite(s.turn),rights,ep:p.toLowerCase()==='p'&&Math.abs(m.t-m.f)===16?(m.t+m.f)/2:-1,half:p.toLowerCase()==='p'||capture||m.ep?0:s.half+1};
+}
+function legal(s){return pseudo(s).filter(m=>!check(apply(s,m),s.turn));}
+function evaluate(s){
+ let score=0;
+ for(let i=0;i<64;i++){const p=s.b[i];if(!p)continue;const c=color(p),t=p.toLowerCase(),r=c==='w'?7-(i>>3):i>>3,x=i%8,center=3.5-Math.abs(3.5-x)+3.5-Math.abs(3.5-r);
+ let bonus=t==='p'?r*9+center*3:t==='n'?center*14:t==='b'?center*8:t==='r'?r*2:t==='q'?center*3:r<2?-center*8:-center*15;
+ score+=(c==='w'?1:-1)*(values[t]+bonus);}
+ return score*(s.turn==='w'?1:-1);
+}
+function ordered(s,moves){return moves.sort((a,b)=>priority(b)-priority(a));function priority(m){return (s.b[m.t]?10*values[s.b[m.t].toLowerCase()]-values[s.b[m.f].toLowerCase()]:0)+(m.promote?values[m.promote]:0)+(m.ep?1000:0);}}
+function search(s,depth,alpha,beta,ply=0,qdepth=0){
+ nodes++;
+ const moves=legal(s),inCheck=check(s,s.turn);
+ if(!moves.length)return inCheck?-100000+ply:0;
+ if(s.half>=100)return 0;
+ if(depth<=0){
+ const stand=evaluate(s);
+ if(qdepth>=4)return stand;
+ if(!inCheck){if(stand>=beta)return beta;alpha=Math.max(alpha,stand);}
+ const tactical=inCheck?moves:moves.filter(m=>s.b[m.t]||m.ep||m.promote);
+ for(const m of ordered(s,tactical)){
+ const score=-search(apply(s,m),0,-beta,-alpha,ply+1,qdepth+1);
+ if(score>=beta)return beta;alpha=Math.max(alpha,score);
+ }
+ return alpha;
+ }
+ for(const m of ordered(s,moves)){
+ const score=-search(apply(s,m),depth-1,-beta,-alpha,ply+1);
+ if(score>=beta)return beta;alpha=Math.max(alpha,score);
+ }
+ return alpha;
+}
+function key(s){return s.b.map(p=>p||'.').join('')+s.turn+s.rights+':'+s.ep;}
+function drawReason(){
+ if(state.half>=100)return 'Правило 50 ходів.';
+ const k=key(state);if([...history.map(h=>key(h.state)),k].filter(x=>x===k).length>=3)return 'Триразове повторення позиції.';
+ const pieces=state.b.map((p,i)=>({p,i})).filter(x=>x.p&&x.p.toLowerCase()!=='k');
+ if(!pieces.length||(pieces.length===1&&'bn'.includes(pieces[0].p.toLowerCase())))return 'Недостатньо матеріалу для мату.';
+ if(pieces.every(x=>x.p.toLowerCase()==='b')&&new Set(pieces.map(x=>((x.i>>3)+x.i%8)%2)).size===1)return 'Недостатньо матеріалу для мату.';
+ return '';
+}
+function terminal(){return legal(state).length===0||!!drawReason();}
+function notation(s,m,next){
+ if(m.castle)return (m.t>m.f?'0–0':'0–0–0')+(check(next,next.turn)?(legal(next).length?'+':'#'):'');
+ const t=s.b[m.f].toLowerCase(),take=s.b[m.t]||m.ep;
+ return (t==='p'?'':{k:'Кр',q:'Ф',r:'Т',b:'С',n:'К'}[t])+coord(m.f)+(take?'×':'–')+coord(m.t)+(m.promote?'='+{q:'Ф',r:'Т',b:'С',n:'К'}[m.promote]:'')+(check(next,next.turn)?(legal(next).length?'+':'#'):'');
+}
+function commit(m){
+ const next=apply(state,m);
+ history.push({state,last});records.push(notation(state,m,next));state=next;last=m;selected=null;targets=[];render();
+}
+function render(){
+ const moves=legal(state),inCheck=check(state,state.turn),draw=drawReason(),end=!moves.length||draw;
+ $('board').replaceChildren();
+ const indices=Array.from({length:64},(_,i)=>human==='w'?i:63-i);
+ for(const i of indices){
+ const p=state.b[i],btn=document.createElement('button');
+ btn.className='square'+(((i>>3)+i%8)%2?' dark':'')+(last&&(i===last.f||i===last.t)?' last':'')+(selected===i?' selected':'')+(inCheck&&p===(state.turn==='w'?'K':'k')?' check':'');
+ if(targets.some(m=>m.t===i))btn.className+=' target'+(p?' capture':'');
+ btn.setAttribute('aria-label',coord(i)+(p?': '+(color(p)==='w'?'білий ':'чорний ')+names[p.toLowerCase()]:' — порожнє поле'));
+ btn.setAttribute('aria-pressed',selected===i?'true':'false');
+ if(p){const span=document.createElement('span');span.className='piece '+(color(p)==='w'?'white':'black');span.textContent=symbols[p.toLowerCase()];span.setAttribute('aria-hidden','true');btn.append(span);}
+ btn.onclick=()=>clickSquare(i);$('board').append(btn);
+ }
+ $('files').innerHTML=(human==='w'?'abcdefgh':'hgfedcba').split('').map(x=>'<span>'+x+'</span>').join('');
+ $('ranks').innerHTML=(human==='w'?'87654321':'12345678').split('').map(x=>'<span>'+x+'</span>').join('');
+ $('engineColor').textContent=human==='w'?'ЧОРНІ':'БІЛІ';$('humanColor').textContent=human==='w'?'БІЛІ':'ЧОРНІ';
+ $('engineInfo').textContent='Пошук на '+$('level').value+' півходи';
+ $('status').textContent=!moves.length?(inCheck?(state.turn===human?'Мат. Двигун переміг.':'Мат. Твоя перемога!'):'Нічия. Пат.') : draw?'Нічия.':state.turn===human?(inCheck?'Шах. Захисти короля.':'Твій хід.'):'Двигун обмірковує…';
+ $('hint').textContent=end?(draw||'Почни нову партію або повернися на хід назад.'):state.turn===human?'Натисни на фігуру — побачиш доступні ходи.':'Шукаємо відповідь. Сильніша глибина потребує більше часу.';
+ $('live').classList.toggle('thinking',busy);
+ $('activity').textContent=end?'Партію завершено':busy?'Пошук найкращого ходу':'Двигун готовий';
+ $('undo').disabled=!history.length||busy;
+ $('moves').innerHTML=records.length?Array.from({length:Math.ceil(records.length/2)},(_,i)=>'<div class="move-row"><span>'+ (i+1)+'.</span><span>'+records[2*i]+'</span><span>'+(records[2*i+1]||'…')+'</span></div>').join(''):'<div class="empty">Чиста дошка. Усе ще попереду.</div>';
+ $('moves').scrollTop=$('moves').scrollHeight;
+}
+function clickSquare(i){
+ if(busy||state.turn!==human||terminal())return;
+ const candidates=targets.filter(m=>m.t===i);
+ if(candidates.length){const m=candidates.find(m=>m.promote===$('promotion').value)||candidates[0];commit(m);engineTurn();return;}
+ if(state.b[i]&&color(state.b[i])===human){selected=selected===i?null:i;targets=selected===null?[]:legal(state).filter(m=>m.f===selected);}
+ else{selected=null;targets=[];}
+ render();
+}
+function engineTurn(){
+ if(state.turn===human||terminal())return;
+ busy=true;render();const id=++token;
+ setTimeout(()=>{
+ if(id!==token)return;
+ const depth=+$('level').value;
+ let best=null,bestScore=-Infinity,alpha=-Infinity;nodes=0;
+ for(const m of ordered(state,legal(state))){
+ const score=-search(apply(state,m),depth-1,-Infinity,-alpha,1);
+ if(score>bestScore){bestScore=score;best=m;}alpha=Math.max(alpha,score);
+ }
+ busy=false;if(best)commit(best);else render();
+ $('activity').textContent=terminal()?'Партію завершено':nodes.toLocaleString('uk-UA')+' позицій перевірено';
+ },80);
+}
+function reset(){
+ token++;busy=false;state=initial();human=$('side').value;history=[];records=[];selected=null;targets=[];last=null;render();engineTurn();
+}
+$('new').onclick=reset;
+$('side').onchange=reset;
+$('level').onchange=()=>{$('engineInfo').textContent='Пошук на '+$('level').value+' півходи';};
+$('undo').onclick=()=>{
+ if(busy||!history.length)return;
+ do{const prev=history.pop();state=prev.state;last=prev.last;records.pop();}while(history.length&&state.turn!==human);
+ selected=null;targets=[];render();engineTurn();
+};
+reset();
+</script>
+</body>
+</html>
+```
